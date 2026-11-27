@@ -62,7 +62,7 @@ exclude = ["jaeger_kokoro_tts.tests*"]
 # that is a stale-code hazard, not just weight. Naming the assets is
 # shorter than sweeping and then subtracting, and it makes the artifact
 # reproducible. Add real assets here as the module grows them.
-jaeger_kokoro_tts = ["module.yaml"]
+jaeger_kokoro_tts = ["module.yaml", "sounds/*/*.wav", "sounds/*.md"]   # sounds: recorded laughs and the like, per voice (engine.SoundBank)
 
 [tool.pytest.ini_options]
 # One location. `dev/tests` went away in the 0.12.0 flattening —

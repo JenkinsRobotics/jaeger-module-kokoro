@@ -1,0 +1,150 @@
+{
+ "scoring": "heart = ECAPA speaker cosine vs ref_heart.wav (Kokoro Heart speech = 0.77); takes ranked by it; Whisper used only to reject takes with real words",
+ "load_end": [
+  25.40185546875,
+  31.1328125,
+  34.81591796875
+ ],
+ "clips": {
+  "laugh": {
+   "heart": -0.068,
+   "dur_s": 0.93,
+   "prompt": "[laugh]",
+   "seed": 1004,
+   "whisper_heard": "*laughs*"
+  },
+  "laugh-2": {
+   "heart": -0.079,
+   "dur_s": 0.55,
+   "prompt": "[laugh]",
+   "seed": 1002,
+   "whisper_heard": "Haha."
+  },
+  "laugh-3": {
+   "heart": -0.094,
+   "dur_s": 1.02,
+   "prompt": "[laugh]",
+   "seed": 1000,
+   "whisper_heard": "Hehehehe."
+  },
+  "giggle": {
+   "heart": 0.04,
+   "dur_s": 1.96,
+   "prompt": "[happy] [laugh]",
+   "seed": 1002,
+   "whisper_heard": "*laughs*"
+  },
+  "giggle-2": {
+   "heart": -0.006,
+   "dur_s": 1.33,
+   "prompt": "[happy] [laugh]",
+   "seed": 1005,
+   "whisper_heard": "*laughs* *laughs*"
+  },
+  "giggle-3": {
+   "heart": -0.065,
+   "dur_s": 1.11,
+   "prompt": "[happy] [laugh]",
+   "seed": 1004,
+   "whisper_heard": "*laughs*"
+  },
+  "chuckle": {
+   "heart": 0.025,
+   "dur_s": 0.51,
+   "prompt": "[chuckle]",
+   "seed": 1001,
+   "whisper_heard": "*laughs*"
+  },
+  "chuckle-2": {
+   "heart": -0.069,
+   "dur_s": 0.51,
+   "prompt": "[chuckle]",
+   "seed": 1002,
+   "whisper_heard": "Haha"
+  },
+  "chuckle-3": {
+   "heart": -0.096,
+   "dur_s": 0.32,
+   "prompt": "[chuckle]",
+   "seed": 1004,
+   "whisper_heard": "*laughs*"
+  },
+  "sigh": {
+   "heart": -0.031,
+   "dur_s": 0.42,
+   "prompt": "[sigh]",
+   "seed": 1004,
+   "whisper_heard": "*sniff*"
+  },
+  "sigh-2": {
+   "heart": -0.042,
+   "dur_s": 0.51,
+   "prompt": "[sigh]",
+   "seed": 1003,
+   "whisper_heard": "*sigh*"
+  },
+  "sigh-3": {
+   "heart": -0.067,
+   "dur_s": 0.38,
+   "prompt": "[sigh]",
+   "seed": 1005,
+   "whisper_heard": "*sigh*"
+  },
+  "gasp": {
+   "heart": 0.1,
+   "dur_s": 0.37,
+   "prompt": "[gasp]",
+   "seed": 1004,
+   "whisper_heard": "*gasp*"
+  },
+  "gasp-2": {
+   "heart": 0.012,
+   "dur_s": 0.36,
+   "prompt": "[gasp]",
+   "seed": 1003,
+   "whisper_heard": "Ah."
+  },
+  "gasp-3": {
+   "heart": 0.007,
+   "dur_s": 0.4,
+   "prompt": "[gasp]",
+   "seed": 1002,
+   "whisper_heard": "*gasp*"
+  },
+  "cry": {
+   "heart": 0.182,
+   "dur_s": 0.49,
+   "prompt": "[crying]",
+   "seed": 1005,
+   "whisper_heard": "4."
+  },
+  "cry-2": {
+   "heart": 0.035,
+   "dur_s": 1.18,
+   "prompt": "[crying]",
+   "seed": 1002,
+   "whisper_heard": "Haha."
+  },
+  "cry-3": {
+   "heart": 0.011,
+   "dur_s": 0.57,
+   "prompt": "[crying]",
+   "seed": 1001,
+   "whisper_heard": "*sigh*"
+  },
+  "sarcastic": {
+   "heart": 0.075,
+   "dur_s": 1.65,
+   "prompt": "[sarcastic] [laugh]",
+   "seed": 1002,
+   "whisper_heard": "*laughs*"
+  },
+  "sarcastic-2": {
+   "heart": -0.0,
+   "dur_s": 1.69,
+   "prompt": "[sarcastic] [laugh]",
+   "seed": 1005,
+   "whisper_heard": "*laughs*"
+  }
+ }
+}

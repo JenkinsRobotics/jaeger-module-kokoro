@@ -415,6 +415,70 @@ def _ssml_segments(text: str):
         yield ("text", tail.strip())
 
 
+# Sounds a voice makes that are not words: a tag in the text plays a recorded clip in that voice. The bank is a folder
+# per voice (sounds/af_heart/laugh.wav, laugh-2.wav, ...): every WAV whose name starts with the tag is a take, played
+# in turn. Swapping a laugh is swapping a file; JAEGER_KOKORO_SOUNDS points at another bank.
+NONVERBAL = ("laugh", "laughs", "laughing", "giggle", "giggles", "chuckle", "chuckles", "snicker", "cackle",
+             "belly laugh", "sigh", "sighs", "gasp", "gasps", "hmm", "cough", "sniff", "yawn", "scream", "cry", "sob",
+             "aww", "wow", "ooh", "yay", "mhm", "groan")
+_TAG = re.compile(r"\[([A-Za-z][A-Za-z -]{0,20})\]")
+SOUNDS_DIR = os.environ.get("JAEGER_KOKORO_SOUNDS") or os.path.join(os.path.dirname(__file__), "sounds")
+
+
+class SoundBank:
+    """Recorded non-word sounds for each voice, brought to Kokoro's rate."""
+
+    def __init__(self, folder=SOUNDS_DIR) -> None:
+        self.folder, self._cache, self._turn = str(folder), {}, {}
+
+    def _takes(self, name: str, voice: str) -> list:
+        d = os.path.join(self.folder, voice)
+        if not os.path.isdir(d):
+            return []
+        return [os.path.join(d, f) for f in sorted(os.listdir(d), key=lambda f: (len(f), f))   # laugh, laugh-2, ... laugh-10
+                if re.fullmatch(rf"{re.escape(name)}(?:[-_ ]?\d+)?\.wav", f)]
+
+    def names(self, voice: str) -> list:
+        """The tags this voice has clips for."""
+        d = os.path.join(self.folder, voice)
+        found = {re.sub(r"[-_ ]?\d+$", "", f[:-4]) for f in os.listdir(d) if f.endswith(".wav")} if os.path.isdir(d) else set()
+        return sorted(found & set(NONVERBAL))       # only tags a line can use
+
+    def clip(self, name: str, voice: str):
+        """The next take of this sound in this voice (float32 at KOKORO_SAMPLE_RATE), or None."""
+        import wave
+        takes = self._takes(name, voice)
+        if not takes:
+            return None
+        path = takes[self._turn.get((name, voice), 0) % len(takes)]
+        self._turn[(name, voice)] = self._turn.get((name, voice), 0) + 1
+        if path not in self._cache:
+            with wave.open(path) as w:
+                rate, ch = w.getframerate(), w.getnchannels()
+                a = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768
+            a = a.reshape(-1, ch).mean(axis=1) if ch > 1 else a
+            if rate != KOKORO_SAMPLE_RATE:
+                a = np.interp(np.arange(0, len(a), rate / KOKORO_SAMPLE_RATE), np.arange(len(a)), a)
+            self._cache[path] = np.asarray(a, dtype=np.float32)
+        return self._cache[path]
+
+    def segments(self, text: str, voice: str):
+        """('text', words) and ('sound', name) in order. A known tag with no clip for this voice is left out: never
+        read aloud. Any other bracket ([1], [sic]) stays text."""
+        pos = 0
+        for m in _TAG.finditer(text):
+            name = m.group(1).strip().lower()
+            if name not in NONVERBAL:
+                continue
+            if text[pos:m.start()].strip():
+                yield ("text", text[pos:m.start()].strip())
+            if self._takes(name, voice):
+                yield ("sound", name)
+            pos = m.end()
+        if text[pos:].strip():
+            yield ("text", text[pos:].strip())
+
+
 class KokoroTTS:
     """Lazy-loaded Kokoro pipeline with interruptible playback.
 
@@ -435,6 +499,7 @@ class KokoroTTS:
         self.voice = voice
         self.lang = lang
         self.trim: tuple[float, float] | None = TRIM   # dead air kept around the voice; see TRIM
+        self.sounds = SoundBank()                      # recorded laughs and the like, per voice; see SoundBank
         self._pipeline: Any = None
         #: What Kokoro runs on, once loaded: "mlx" (Apple GPU), "cuda" or
         #: "cpu". Not called ``backend``: on the players that word means
@@ -777,13 +842,18 @@ class KokoroTTS:
         vocab = getattr(getattr(pipe, "model", None), "vocab", None)
         low = text.lower()
         ssml = "<break" in low or "<breath" in low or "<speak" in low
+        voice = voice or self.voice
         for kind, value in (_ssml_segments(text) if ssml else [("text", text)]):
             if kind == "text":
-                for r in pipe(value, voice=voice or self.voice, speed=rate):
-                    if r.audio is not None:
-                        yield SpeechChunk.of(*_trimmed(
-                            np.asarray(r.audio, dtype=np.float32).reshape(-1),
-                            _marks_of(r, vocab), self.trim))
+                for part, words in self.sounds.segments(value, voice):
+                    if part == "sound":           # a real laugh (or sigh...) in this voice, from its bank
+                        yield SpeechChunk.of(self.sounds.clip(words, voice))
+                        continue
+                    for r in pipe(words, voice=voice, speed=rate):
+                        if r.audio is not None:
+                            yield SpeechChunk.of(*_trimmed(
+                                np.asarray(r.audio, dtype=np.float32).reshape(-1),
+                                _marks_of(r, vocab), self.trim))
             else:
                 n = int(KOKORO_SAMPLE_RATE * value / 1000)
                 if n > 0:
