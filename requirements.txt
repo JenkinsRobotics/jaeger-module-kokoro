@@ -18,6 +18,9 @@ jaeger-os>=0.10
 
 # --- the Kokoro engine itself ---
 kokoro>=0.9.4
+# Kokoro on the Apple GPU: about 4x faster than PyTorch on the CPU. Apple
+# Silicon only; anywhere else the engine uses the PyTorch path above.
+mlx-audio>=0.6; sys_platform == "darwin" and platform_machine == "arm64"
 sounddevice>=0.4.6
 numpy>=1.26
 huggingface_hub>=0.24

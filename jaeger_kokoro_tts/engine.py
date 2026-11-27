@@ -44,7 +44,13 @@ KOKORO_SAMPLE_RATE = 24000
 # download) but log loudly so a slow boot has an obvious cause on the
 # console; item 2 (voice warm off the boot critical path) keeps that
 # download from wedging the app either way.
+#: The same Kokoro weights converted for Apple's MLX, which runs them on
+#: the GPU. Measured on an M1 Max, 8.6 s of speech: 0.39 s on MLX against
+#: 1.3-2.3 s for PyTorch on the CPU (PyTorch does not pick the Apple GPU
+#: by itself, and when told to, its first sentence takes 11 s).
+KOKORO_MLX_REPO = "mlx-community/Kokoro-82M-bf16"
 _KOKORO_MODEL_FILENAMES = {
+    KOKORO_MLX_REPO: "kokoro-v1_0.safetensors",
     "hexgrad/Kokoro-82M": "kokoro-v1_0.pth",
     "hexgrad/Kokoro-82M-v1.1-zh": "kokoro-v1_1-zh.pth",
 }
@@ -75,7 +81,7 @@ def ensure_hf_offline_if_cached(
     required = [
         "config.json",
         _KOKORO_MODEL_FILENAMES.get(repo_id, _KOKORO_MODEL_FILENAMES["hexgrad/Kokoro-82M"]),
-        f"voices/{voice}.pt",
+        f"voices/{voice}.{'safetensors' if repo_id == KOKORO_MLX_REPO else 'pt'}",
     ]
     missing = [
         f for f in required
@@ -201,6 +207,41 @@ REFERENCE_SAMPLE_RATE = 16000
 # Markdown stripping for TTS — agents emit asterisks, code fences, link
 # syntax, etc., and Kokoro reads them literally otherwise.
 # ---------------------------------------------------------------------------
+class _MlxResult:
+    """One synthesised chunk, shaped like kokoro's: ``.audio`` is float32."""
+    __slots__ = ("audio",)
+
+    def __init__(self, audio: Any) -> None:
+        self.audio = audio
+
+
+class _MlxPipeline:
+    """Kokoro on the Apple GPU, called exactly like kokoro's ``KPipeline``
+    so the rest of the engine cannot tell which one it has."""
+
+    def __init__(self, lang: str) -> None:
+        import mlx.core as mx
+        from mlx_audio.tts.utils import load_model
+        # A small buffer cache roughly halves the time per line (measured
+        # in Jaeger Avatar, which runs the same model the same way).
+        mx.set_cache_limit(128 * 1024 * 1024)
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):   # it print()s on load
+            self._pipe = load_model(KOKORO_MLX_REPO)._get_pipeline(lang)
+        # MLX arrays belong to the thread that made them; warm-up and
+        # speak() come from different threads, so one line at a time.
+        self._lock = threading.Lock()
+
+    def __call__(self, text: str, *, voice: str, speed: float = 1.0):
+        import numpy as np
+        with self._lock:
+            for r in self._pipe(text, voice=voice, speed=speed):
+                if r.audio is not None:
+                    yield _MlxResult(
+                        np.array(r.audio, dtype=np.float32).reshape(-1))
+
+
 def clean_for_tts(text: str) -> str:
     """Strip markdown the agent might emit so TTS doesn't read it literally.
     Removes code fences, inline code backticks, bold/italic asterisks,
@@ -284,6 +325,8 @@ class KokoroTTS:
         self.voice = voice
         self.lang = lang
         self._pipeline: Any = None
+        #: "mlx" (Apple GPU) or "torch" (CPU), once the model is loaded.
+        self.backend = "torch"
         self._pipeline_lock = threading.Lock()
         self.bus = bus
         # Only used on the no-bus path. With a bus, the audio_io driver
@@ -414,6 +457,38 @@ class KokoroTTS:
         with self._pipeline_lock:
             if self._pipeline is None:
                 import warnings
+
+                # The Apple GPU first. JAEGER_KOKORO_BACKEND=torch forces
+                # the PyTorch path (to compare voices, or if MLX misbehaves);
+                # =mlx makes a failed MLX load an error instead of a fallback.
+                want = os.environ.get("JAEGER_KOKORO_BACKEND", "auto").lower()
+                if want != "torch":
+                    set_offline = "HF_HUB_OFFLINE" not in os.environ
+                    try:
+                        with warnings.catch_warnings():
+                            warnings.simplefilter("ignore")
+                            import mlx_audio  # noqa: F401 — absent off Apple Silicon
+                            ensure_hf_offline_if_cached(KOKORO_MLX_REPO, self.voice)
+                            # Same espeak path fix as below, and the same
+                            # ordering: after misaki.espeak is imported.
+                            import misaki.espeak  # noqa: F401
+                            ensure_short_espeak_paths()
+                            self._pipeline = _MlxPipeline(self.lang)
+                        self.backend = "mlx"
+                        log("kokoro", "Kokoro on the Apple GPU (MLX).")
+                        return self._pipeline
+                    except Exception as exc:  # noqa: BLE001
+                        if want == "mlx":
+                            raise
+                        if set_offline:   # do not leave PyTorch unable to download
+                            os.environ.pop("HF_HUB_OFFLINE", None)
+                            try:
+                                import huggingface_hub.constants as _c
+                                _c.HF_HUB_OFFLINE = False
+                            except Exception:  # noqa: BLE001
+                                pass
+                        log("kokoro", f"MLX not usable ({type(exc).__name__}: "
+                            f"{exc}); using PyTorch on the CPU.", level="warn")
 
                 # Boot-never-blocks-on-network: decide offline vs. online
                 # BEFORE touching kokoro/huggingface_hub at all. See
