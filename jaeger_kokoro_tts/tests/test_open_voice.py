@@ -75,7 +75,7 @@ def test_a_backend_that_gives_phoneme_timings_gets_lip_marks():
     pipe.model = SimpleNamespace(vocab={"m": 1, "ˈ": 2, "ɑ": 3, "f": 4})
 
     (chunk,) = _voice(pipe).synth("mom")
-    assert chunk.marks == [[0.025, 0.075, "p"], [0.175, 0.225, "f"]]
+    assert chunk.marks == [[0.025, 0.075, "p"], [0.1, 0.175, "aa"], [0.175, 0.225, "f"]]
 
 
 def _padded(quiet=0.0):

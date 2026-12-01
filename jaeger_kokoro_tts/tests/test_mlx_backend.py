@@ -87,7 +87,7 @@ def test_mlx_chunks_carry_lip_marks_from_the_models_own_timings():
     pipe._pipe = lambda text, voice, speed: iter([types.SimpleNamespace(
         audio=np.ones(480), phonemes="mˈɑ?f", pred_dur=np.array([4, 2, 1, 3, 2, 4]))])
     (chunk,) = pipe("mom", voice="af_heart")
-    assert chunk.marks == [[0.025, 0.075, "p"], [0.175, 0.225, "f"]]
+    assert chunk.marks == [[0.025, 0.075, "p"], [0.1, 0.175, "aa"], [0.175, 0.225, "f"]]
 
 
 def test_a_british_voice_is_read_with_british_rules():

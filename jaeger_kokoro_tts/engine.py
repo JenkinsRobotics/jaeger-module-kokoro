@@ -224,12 +224,18 @@ class _MlxResult:
 # Sounds the lips make that audio alone cannot tell from n/t/s: m/b/p press
 # the lips shut ("p"), f/v tuck the lower lip under the teeth ("f").
 _LIPS = {"p": "p", "b": "p", "m": "p", "f": "f", "v": "f"}
+# Five portable vowel poses. IPA comes from the voice model, never a guessed
+# spelling-to-time alignment. Unmapped consonants keep the audio envelope.
+_LIPS.update({ph: pose for pose, phones in {
+    "aa": "ɑaæʌɐ", "ee": "ieɛ", "ih": "ɪɨəɜɚɝ",
+    "oh": "ɔɒo", "ou": "uʊʉw",
+}.items() for ph in phones})
 _FRAME_S = 0.025     # one Kokoro duration frame
 
 
 def lip_marks(phonemes: str, frames: list, vocab: dict) -> list:
     """``[start, end, kind]`` in seconds from the chunk's start for each lip
-    closure, from Kokoro's own phoneme lengths (``frames``: <bos> first, one
+    lip pose (p, f, aa, ee, ih, oh, ou), from Kokoro's own phoneme lengths (``frames``: <bos> first, one
     per phoneme, <eos> last).
 
     Moved here from Jaeger Avatar, where it was checked by ear and level on
@@ -238,6 +244,8 @@ def lip_marks(phonemes: str, frames: list, vocab: dict) -> list:
     here too, keeping each length on its own sound.
     """
     marks = []
+    if not frames:
+        return marks
     t = max(0, frames[0] - 3) * _FRAME_S   # the sound runs 3 frames ahead of <bos>
     for ph, n in zip([p for p in phonemes if p in vocab], frames[1:-1]):
         if ph in _LIPS:
@@ -295,7 +303,9 @@ def _trimmed(audio: Any, marks: list, trim: tuple | None) -> tuple[Any, list]:
 
 class SpeechChunk(np.ndarray):
     """One chunk of speech: float32 mono sound, plus ``marks`` — its lip
-    marks, ``[start, end, "p" | "f"]`` in seconds from the chunk's start.
+    marks, ``[start, end, kind]`` in seconds from the chunk's start. Kinds
+    are p/f closures and aa/ee/ih/oh/ou vowels; consumers may ignore any
+    pose they do not render.
 
     ponytail: an ndarray with one extra field, so every caller that only
     wants sound keeps working unchanged. A copy or a slice has no marks

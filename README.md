@@ -49,8 +49,8 @@ consumers today: the JaegerAI product and JP01's non-AI console.
   chunks and opens no device. `voice` and `rate` are for that line only (on
   the Apple GPU a British voice, `bf_…`/`bm_…`, is read with British rules
   whatever language the engine was opened in). Each chunk carries `marks`:
-  `[start, end, "p" | "f"]` in seconds from the chunk's start, when the lips
-  close (m/b/p) or tuck (f/v), from Kokoro's own phoneme lengths — for
+  `[start, end, kind]` in seconds from the chunk's start: p (m/b/p
+  closure), f (f/v tuck), or aa/ee/ih/oh/ou vowels. These come from Kokoro's own phoneme lengths — for
   whoever moves a mouth. Checked 2026-11-11 against Jaeger Avatar's own
   timing code in three voices: the same marks within 3 ms. The PyTorch path
   makes its marks the same way; that path was not run.
