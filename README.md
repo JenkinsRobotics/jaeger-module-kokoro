@@ -74,7 +74,7 @@ consumers today: the JaegerAI product and JP01's non-AI console.
 
 ```bash
 git clone https://github.com/JenkinsRobotics/jaeger-module-kokoro.git
-cd JaegerKokoroTTS
+cd jaeger-module-kokoro
 pip install -e .
 ```
 
