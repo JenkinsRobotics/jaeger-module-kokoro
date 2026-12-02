@@ -3,14 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="JaegerKokoroTTS — the tts-slot engine module for the Jaeger ecosystem: streaming Kokoro speech synthesis, pins JaegerOS only, standalone module-contract tests, field-proven on JP01.">
-<meta property="og:title" content="JaegerKokoroTTS — the tts slot, field-proven">
-<meta property="og:description" content="Streaming Kokoro speech synthesis, pins JaegerOS only, standalone module-contract tests, field-proven on JP01.">
+<meta name="description" content="JaegerKokoroTTS — JaegerKokoroTTS is the text-to-speech module that fills the tts slot of JaegerOS. It turns text into 24 kHz Kokoro speech, plays it through the JaegerOS audio driver, and returns timed mouth marks with every chunk of audio.">
+<meta property="og:title" content="JaegerKokoroTTS — Kokoro speech for the JaegerOS tts slot">
+<meta property="og:description" content="JaegerKokoroTTS is the text-to-speech module that fills the tts slot of JaegerOS. It turns text into 24 kHz Kokoro speech, plays it through the JaegerOS audio driver, and returns timed mouth marks with every chunk of audio.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0d1117">
-<title>JaegerKokoroTTS — the tts slot, field-proven</title>
+<title>JaegerKokoroTTS — Kokoro speech for the JaegerOS tts slot</title>
 <link rel="icon" type="image/png" href="https://jenkinsrobotics.com/wp-content/uploads/2021/04/cropped-cropped-Jenkins-logo-transparent-1.png">
 <style>
+  /* ── Palette + design system CLONED from JROS-site/index.html ──
+     Same tokens, same section/nav/hero/feature/roadmap/footer
+     patterns. See gh-pages/SITE.md for what to touch per-repo. ── */
   :root {
     --bg:        #0a0e14;
     --bg2:       #0d1117;
@@ -161,7 +164,7 @@
   .hero-logo { display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 6px; }
   .hero-mark { border-radius: 14px; filter: drop-shadow(0 6px 26px var(--glow)) drop-shadow(0 0 10px rgba(88,166,255,0.25)); animation: mark-bob 6s ease-in-out infinite; }
   @keyframes mark-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-  .wordmark { font-family: var(--mono); font-size: clamp(30px, 6vw, 48px); font-weight: 700; color: var(--heading); letter-spacing: -0.02em; line-height: 1; }
+  .wordmark { font-family: var(--mono); font-size: clamp(22px, 6vw, 48px); font-weight: 700; color: var(--heading); letter-spacing: -0.02em; line-height: 1; }  /* smaller than the template: the 15-letter name must fit a phone */
 
   .hero h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.15; margin: 24px 0 8px; letter-spacing: -0.015em; font-weight: 700; color: var(--heading); }
   .hero h1 .grad { background: linear-gradient(135deg, var(--accent2), var(--accent)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
@@ -228,8 +231,8 @@
   .milestone h3 { margin: 0 0 8px; color: var(--heading); font-size: 17px; letter-spacing: -0.01em; }
   .milestone p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 
-  .install-grid { margin-top: 44px; display: grid; grid-template-columns: 1fr; gap: 20px; max-width: 760px; }
-  .step { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; position: relative; }
+  .install-grid { margin-top: 44px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 760px; }
+  .step { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; position: relative; min-width: 0; }  /* min-width: a long command scrolls inside its box, not the page */
   .step .n { position: absolute; top: -14px; left: 18px; background: var(--accent); color: #fff; font-family: var(--mono); font-weight: 700; font-size: 14px; padding: 3px 10px; border-radius: 999px; box-shadow: 0 4px 12px var(--glow); }
   .step h3 { margin: 8px 0 8px; color: var(--heading); font-size: 16px; }
   .step p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
@@ -272,7 +275,7 @@
       <a href="#architecture">Architecture</a>
       <a href="#install">Install</a>
       <a href="#roadmap">Roadmap</a>
-      <a class="btn" href="https://github.com/JenkinsRobotics/JaegerKokoroTTS" target="_blank" rel="noopener">GitHub →</a>
+      <a class="btn" href="https://github.com/JenkinsRobotics/jaeger-module-kokoro" target="_blank" rel="noopener">GitHub →</a>
     </div>
   </div>
 </nav>
@@ -290,24 +293,23 @@
     <div class="dot d"></div>
     <div class="dot e"></div>
   </div>
+
   <div class="wrap">
-    <div class="badge"><span class="dot"></span> 0.9.0 · tts slot · Apache-2.0</div>
+    <div class="badge"><span class="dot"></span> Release 0.16.0 · December 2, 2026 · source release · Apache-2.0</div>
 
     <div class="hero-logo" aria-hidden="true">
       <img class="hero-mark" src="https://jenkinsrobotics.com/wp-content/uploads/2021/04/cropped-cropped-Jenkins-logo-transparent-1.png"
            alt="Jenkins Robotics" width="88" height="88">
       <div class="wordmark">JaegerKokoroTTS</div>
     </div>
+    <p class="slogan">// Kokoro speech for the JaegerOS tts slot</p>
 
-    <p class="slogan">// the tts slot, field-proven on JP01</p>
-
-    <h1>Streaming speech synthesis,<span class="grad"> pins JaegerOS only.</span></h1>
-
-    <p class="lede">The tts-slot engine module for the Jaeger ecosystem — streaming Kokoro speech synthesis, pins JaegerOS only, standalone module-contract tests, field-proven on JP01.</p>
+    <h1>Kokoro speech for JaegerOS, <span class="grad">with timing marks for the mouth.</span></h1>
+    <p class="lede">JaegerKokoroTTS is the text-to-speech module that fills the <code class="inline">tts</code> slot of JaegerOS. It turns text into 24 kHz Kokoro speech, plays it through the JaegerOS audio driver, and returns timed mouth marks with every chunk of audio. It depends on JaegerOS only.</p>
 
     <div class="hero-cta">
       <a class="btn primary" href="#install">Get started →</a>
-      <a class="btn" href="https://github.com/JenkinsRobotics/JaegerKokoroTTS" target="_blank" rel="noopener">
+      <a class="btn" href="https://github.com/JenkinsRobotics/jaeger-module-kokoro" target="_blank" rel="noopener">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.6-2.8 5.5-5.5 5.8.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/>
         </svg>
@@ -321,9 +323,9 @@
         <span class="ttl">install — bash</span>
         <span style="width:48px"></span>
       </div>
-<pre><span class="cm"># Clone, install editable. No AI product required.</span>
-<span class="pmt">$</span> git clone https://github.com/JenkinsRobotics/JaegerKokoroTTS.git
-<span class="pmt">$</span> cd JaegerKokoroTTS
+<pre><span class="cm"># Run from source. JaegerOS goes in first; see Install.</span>
+<span class="pmt">$</span> git clone https://github.com/JenkinsRobotics/jaeger-module-kokoro.git
+<span class="pmt">$</span> cd jaeger-module-kokoro
 <span class="pmt">$</span> pip install -e .<span class="blink">▎</span></pre>
     </div>
   </div>
@@ -333,15 +335,24 @@
 <section id="what">
   <div class="wrap">
     <div class="eyebrow">// what it is</div>
-    <h2 class="h">The module IS the engine.</h2>
-    <p class="sub">JaegerKokoroTTS is the tts-slot engine module for the Jaeger ecosystem. This package owns the generic TTSNode + Synthesizer protocol, the real KokoroTTS engine, a persistent audio player, its own settings-catalog config slice, and its module.yaml manifest — the seam discover_modules() reads to bind the tts slot at boot.</p>
-
+    <h2 class="h">The module is the engine.</h2>
+    <p class="sub">JaegerKokoroTTS is an engine module: the <code class="inline">tts</code> slot of the Jaeger ecosystem. This package holds the generic <code class="inline">TTSNode</code> and the <code class="inline">Synthesizer</code> protocol, the <code class="inline">KokoroTTS</code> engine, two players, its own slice of the settings catalog, and the <code class="inline">module.yaml</code> manifest that JaegerOS reads to bind the slot at boot.</p>
     <p class="sub" style="margin-top: 18px;">
-      Pins <a href="https://github.com/JenkinsRobotics/JaegerOS" target="_blank" rel="noopener">JaegerOS</a>
-      only — never <a href="https://github.com/JenkinsRobotics/JaegerAI" target="_blank" rel="noopener">JaegerAI</a>
-      — so a robot body can speak without the AI product installed at
-      all. Two real consumers today: the JaegerAI product and JP01's
-      non-AI console.
+      It depends on <a href="https://github.com/JenkinsRobotics/JaegerOS" target="_blank" rel="noopener">JaegerOS</a>
+      only, never on an agent or AI product, so a robot body can speak
+      without one installed. Inside an application it publishes audio on
+      the bus and the JaegerOS audio driver owns the speaker. A caller
+      that wants the samples can ask for them directly and play them
+      itself.
+    </p>
+    <p class="sub" style="margin-top: 18px;">
+      Release 0.16.0 is a source release, tagged <code class="inline">v0.16.0</code>
+      on <code class="inline">master</code>. The package is not on PyPI; you
+      clone the repository and install it with pip. Ongoing work is on the
+      <code class="inline">dev</code> branch. The module's wire-contract
+      version in <code class="inline">module.yaml</code> is 2.0.0 and did
+      not change in this release. See the
+      <a href="https://github.com/JenkinsRobotics/jaeger-module-kokoro/releases" target="_blank" rel="noopener">releases page</a>.
     </p>
   </div>
 </section>
@@ -351,38 +362,115 @@
   <div class="wrap">
     <div class="center">
       <div class="eyebrow">// capabilities</div>
-      <h2 class="h">What ships in this module</h2>
-      <p class="sub">Real, shipped capabilities — not aspirational ones.</p>
+      <h2 class="h">What works in 0.16.0.</h2>
+      <p class="sub">Each card below is in this release. Things that are not done or not yet checked are listed separately underneath, in dashed cards.</p>
     </div>
 
     <div class="feature-grid">
       <div class="feature">
-        <h3>One persistent output stream</h3>
-        <p>Opens once at warm / first <code class="inline">speak()</code> and stays open for the process lifetime — no per-utterance stream churn, no audible device power-cycle clicks.</p>
+        <h3>One speaker stream, owned by JaegerOS</h3>
+        <p>The module publishes 24 kHz mono audio on <code class="inline">/act/speaker/pcm</code>. The JaegerOS <code class="inline">audio_io</code> node opens the device once and keeps it open by default, so speech shares the speaker with chimes and other producers.</p>
         <span class="pill">audio</span>
       </div>
 
       <div class="feature">
-        <h3>Synthesizer protocol</h3>
-        <p><code class="inline">TTSNode</code> (the generic node) is decoupled from <code class="inline">KokoroTTS</code> (the real engine) behind a small protocol — a future sibling module can bind the same <code class="inline">tts</code> slot without touching the node.</p>
+        <h3>Completion tied to the request</h3>
+        <p>Audio and speaker-drain messages carry the speech request id. An unrelated notification cannot acknowledge the wrong utterance, and every producer in a shared burst gets its own completion.</p>
+        <span class="pill">correlation</span>
+      </div>
+
+      <div class="feature">
+        <h3>Bounded queue and barge-in</h3>
+        <p>A bounded request queue, text and rate limits, a drain timeout, immediate barge-in, cancellation on shutdown, and an automatic output restart when hardware callbacks stop moving.</p>
+        <span class="pill">failure behavior</span>
+      </div>
+
+      <div class="feature">
+        <h3>Health telemetry</h3>
+        <p>Queue depth, warm state, current request, success and failure counters, audio backlog, underruns, output restarts and the last hardware error are reported through normal JaegerOS node health.</p>
+        <span class="pill">health</span>
+      </div>
+
+      <div class="feature">
+        <h3>Timed mouth marks</h3>
+        <p>Each chunk carries <code class="inline">marks</code>: <code class="inline">[start, end, kind]</code> in seconds from the chunk's start. Kinds are <code class="inline">p</code> (m/b/p closure), <code class="inline">f</code> (f/v tuck) and the vowels <code class="inline">aa ee ih oh ou</code>. The times come from Kokoro's own phoneme lengths. The vowels were added in 0.15.0.</p>
+        <span class="pill">lip sync</span>
+      </div>
+
+      <div class="feature">
+        <h3>Samples for a caller that plays them itself</h3>
+        <p><code class="inline">open_voice(voice=, language=)</code> returns a loaded engine. <code class="inline">synth(text, voice=None, rate=1.0)</code> yields float32 chunks and opens no device and no bus.</p>
+        <span class="pill">direct call</span>
+      </div>
+
+      <div class="feature">
+        <h3>Padding trimmed</h3>
+        <p>Kokoro pads each clip with silence, measured at 0.28–0.43 s before the voice and 0.49 s after. The engine keeps 12 ms before and 90 ms after, fades a cut edge over 6 ms and moves the marks to match. <code class="inline">tts.trim</code> changes or disables it.</p>
+        <span class="pill">timing</span>
+      </div>
+
+      <div class="feature">
+        <h3>Apple GPU through MLX</h3>
+        <p>On Apple Silicon the engine runs Kokoro through <code class="inline">mlx-audio</code>. Measured on an M1 Max for 8.6 s of speech: 0.39 s on MLX against 1.3–2.3 s for PyTorch on the CPU. Other machines use the PyTorch path.</p>
+        <span class="pill">compute</span>
+      </div>
+
+      <div class="feature">
+        <h3>Recorded laughs and sighs</h3>
+        <p>A tag such as <code class="inline">[laugh]</code> in a line plays a recorded clip in place of synthesized text. The <code class="inline">af_heart</code> voice ships laugh, giggle, chuckle, snicker, gasp, sigh and sniff. <code class="inline">JAEGER_KOKORO_SOUNDS</code> points at another bank.</p>
+        <span class="pill">sounds</span>
+      </div>
+
+      <div class="feature">
+        <h3>Offline start when the model is cached</h3>
+        <p>When every file Kokoro needs is already in the local Hugging Face cache, the engine turns on offline mode before loading, so start-up makes no network request. An operator-set <code class="inline">HF_HUB_OFFLINE</code> always wins.</p>
+        <span class="pill">start-up</span>
+      </div>
+
+      <div class="feature">
+        <h3>Bus contract in one file</h3>
+        <p><code class="inline">/act/speech/say</code> in, <code class="inline">/act/speech/spoken</code> and <code class="inline">/act/speech/chunk</code> out, and the <code class="inline">text_to_speech</code> tool, declared in <code class="inline">module.yaml</code>. JaegerOS finds the module through the <code class="inline">jaeger_os.module_roots</code> entry point without naming the package.</p>
         <span class="pill">contract</span>
       </div>
 
       <div class="feature">
-        <h3>Out-of-tree discovery</h3>
-        <p>Registers itself under the <code class="inline">jaeger_os.module_roots</code> entry-point group — JaegerOS's <code class="inline">discover_modules()</code> finds this module without ever importing or naming it.</p>
-        <span class="pill">core</span>
+        <h3>Standalone command line</h3>
+        <p><code class="inline">jaeger-kokoro-tts</code> has <code class="inline">speak</code>, <code class="inline">save</code>, <code class="inline">voices</code> and <code class="inline">bench</code>. <code class="inline">save</code>, <code class="inline">voices</code> and <code class="inline">bench --no-play</code> open no audio device, so they run on a build box or over SSH.</p>
+        <span class="pill">cli</span>
       </div>
     </div>
 
-    <!-- On-deck — capabilities in active development, not yet shipped -->
-    <div class="ondeck-divider"><span>// on deck — in active development</span></div>
-
+    <!-- On-deck — capabilities not yet shipped -->
+    <div class="ondeck-divider"><span>// not in this release</span></div>
     <div class="feature-grid">
       <div class="feature dev">
-        <h3>A published version-range pin</h3>
-        <p>The <code class="inline">jaeger-os</code> dependency is a <code class="inline">file://</code> path reference during staging; a real version-range pin lands once <code class="inline">jaeger-os</code> has published releases.</p>
-        <span class="pill dev">planned</span>
+        <h3>A PyPI package</h3>
+        <p><code class="inline">jaeger-kokoro-tts</code> is not published on PyPI, and neither is <code class="inline">jaeger-os</code>. Installation is from a clone, with JaegerOS installed from GitHub first.</p>
+        <span class="pill dev">not available</span>
+      </div>
+
+      <div class="feature dev">
+        <h3>Qualification on a robot speaker</h3>
+        <p>No audio-device qualification or listening test of voice quality was run for 0.16.0, and the silence trimming has not been run on a robot or a real speaker. The <code class="inline">soak</code> command exists for that run.</p>
+        <span class="pill dev">not run</span>
+      </div>
+
+      <div class="feature dev">
+        <h3>Marks on the PyTorch path</h3>
+        <p>The marks were checked on 2026-11-11 against Jaeger Avatar's timing code in three voices and matched within 3 ms. The PyTorch path makes its marks the same way, but that path was not run.</p>
+        <span class="pill dev">not verified</span>
+      </div>
+
+      <div class="feature dev">
+        <h3>Sound clips for other voices</h3>
+        <p>Only <code class="inline">af_heart</code> has a sound bank. It has no cry clip, because no take was heard as crying, and nobody has judged the shipped clips by ear yet.</p>
+        <span class="pill dev">partial</span>
+      </div>
+
+      <div class="feature dev">
+        <h3>A second engine for the slot</h3>
+        <p>The <code class="inline">Synthesizer</code> protocol lets a sibling module with a different speech engine claim the same <code class="inline">tts</code> slot without changing the node. No such module exists yet.</p>
+        <span class="pill dev">not available</span>
       </div>
     </div>
   </div>
@@ -392,27 +480,36 @@
 <section id="architecture">
   <div class="wrap">
     <div class="eyebrow">// architecture</div>
-    <h2 class="h">An engine module — pins JaegerOS only.</h2>
+    <h2 class="h">An engine module that depends on JaegerOS only.</h2>
     <p class="sub">
-      JaegerKokoroTTS is a module-tier repo in the Jaeger ecosystem's
-      four-tier map. See
-      <a href="https://github.com/JenkinsRobotics/JaegerOS/blob/main/dev/docs/vision/JAEGER_ECOSYSTEM.md" target="_blank" rel="noopener">JAEGER_ECOSYSTEM.md</a>
-      for the module inventory and the connection rule, and
-      <a href="https://github.com/JenkinsRobotics/JaegerOS/blob/main/dev/docs/vision/THREE_TIER_STRUCTURE.md" target="_blank" rel="noopener">THREE_TIER_STRUCTURE.md</a>
-      for the tier-map reasoning — both canonical in JaegerOS, linked
-      here rather than duplicated.
+      JaegerKokoroTTS sits in the module tier of the Jaeger ecosystem.
+      See the
+      <a href="https://github.com/JenkinsRobotics/JaegerOS" target="_blank" rel="noopener">JaegerOS</a>
+      repo for the framework it runs on, and
+      <a href="https://github.com/JenkinsRobotics/jaeger-module-kokoro/blob/master/jaeger_kokoro_tts/module.yaml" target="_blank" rel="noopener">module.yaml</a>
+      for the topics, the tool and the factory this module declares.
     </p>
 
     <div class="arch">
       <div class="arch-box">
         <h4>// this repo</h4>
         <h3>JaegerKokoroTTS — tts slot</h3>
-        <p>Declares its contract in <code class="inline">module.yaml</code> (slot, topics, tools, requirements) — the single source of truth for what this module consumes and produces.</p>
+        <p>The package root is the module: <code class="inline">node.py</code> (<code class="inline">TTSNode</code> and the <code class="inline">Synthesizer</code> protocol), <code class="inline">engine.py</code> (Kokoro), <code class="inline">bus_player.py</code>, <code class="inline">persistent_player.py</code>, <code class="inline">config.py</code>, <code class="inline">cli.py</code> and <code class="inline">module.yaml</code>. Identity: <code class="inline">org.jenkinsrobotics.tts.kokoro</code>, kind <code class="inline">engine</code>.</p>
       </div>
       <div class="arch-box">
-        <h4>// pinned framework</h4>
+        <h4>// required framework</h4>
         <h3>JaegerOS</h3>
-        <p>Bus · Node · modules/slots · supervisor · safety · contract · capability layer. This repo builds on a pinned release; JaegerOS itself is never edited to make this module work.</p>
+        <p>Transport, node lifecycle, the audio driver and settings metadata. This module requires <code class="inline">jaeger-os&gt;=0.10</code>, the release with the hierarchical topic contract. Its CI installs JaegerOS commit <code class="inline">949edcd</code>. JaegerOS is never edited to make this module work.</p>
+      </div>
+      <div class="arch-box">
+        <h4>// audio path</h4>
+        <h3>The driver owns the speaker</h3>
+        <p>In an application the engine publishes to <code class="inline">/act/speaker/pcm</code> and waits for <code class="inline">/act/speaker/state</code> before it acknowledges on <code class="inline">/act/speech/spoken</code>. Only the standalone command line opens a device itself.</p>
+      </div>
+      <div class="arch-box">
+        <h4>// who uses it</h4>
+        <h3>Agents, consoles and avatars</h3>
+        <p>The README names two consumers: the JaegerAI product and JP01's non-AI console. Jaeger Agent 1.5.1 lists Kokoro TTS 0.16.0 as its speech module. The mouth marks are for whoever draws or moves a mouth, and were checked against Jaeger Avatar's timing code.</p>
       </div>
     </div>
   </div>
@@ -422,25 +519,49 @@
 <section id="install">
   <div class="wrap">
     <div class="eyebrow">// install</div>
-    <h2 class="h">Two steps, then prove the contract.</h2>
+    <h2 class="h">Install from source.</h2>
+    <p class="sub">
+      There is no PyPI package. Use Python 3.11 or 3.12. The first run
+      that speaks downloads the Kokoro model weights, about 330 MB, from
+      the Hugging Face Hub. Full notes are in the
+      <a href="https://github.com/JenkinsRobotics/jaeger-module-kokoro/blob/master/README.md" target="_blank" rel="noopener">README</a>.
+    </p>
 
     <div class="install-grid">
       <div class="step">
         <span class="n">1</span>
-        <h3>Clone + install</h3>
-        <p>Pins jaeger-os plus Kokoro's own third-party libraries.</p>
-        <pre><span class="pmt">$</span> git clone https://github.com/JenkinsRobotics/JaegerKokoroTTS.git
-<span class="pmt">$</span> cd JaegerKokoroTTS
-<span class="pmt">$</span> pip install -e .</pre>
+        <h3>Clone</h3>
+        <p>Clone the repository and enter it.</p>
+        <pre><span class="pmt">$</span> git clone https://github.com/JenkinsRobotics/jaeger-module-kokoro.git
+<span class="pmt">$</span> cd jaeger-module-kokoro</pre>
       </div>
 
       <div class="step">
         <span class="n">2</span>
+        <h3>Install</h3>
+        <p>JaegerOS is not on PyPI, so install it from GitHub first if it is not already present; the commit below is the one this repository's CI uses. Then install this module editable. That brings in Kokoro, <code class="inline">mlx-audio</code> on Apple Silicon and the spaCy English model.</p>
+        <pre><span class="pmt">$</span> pip install 'jaeger-os @ git+https://github.com/JenkinsRobotics/JaegerOS@949edcd828e998ca912d4933f6e8666632140130'
+<span class="pmt">$</span> pip install -e .</pre>
+      </div>
+
+      <div class="step">
+        <span class="n">3</span>
         <h3>Prove the module contract</h3>
-        <p>No audio hardware or model weights touched — the manifest parses, the factory builds a live node, the bus contract round-trips.</p>
-        <pre><span class="pmt">$</span> pytest jaeger_kokoro_tts/nodes/kokoro_tts/tests
-<span class="cm"># or:</span>
-<span class="pmt">$</span> python -m jaeger_kokoro_tts.nodes.kokoro_tts.tests.test_module_contract</pre>
+        <p>The manifest parses, the factory builds a live node and the bus contract round-trips, without audio hardware or model weights.</p>
+        <pre><span class="pmt">$</span> pytest jaeger_kokoro_tts/tests
+<span class="cm"># or run it directly:</span>
+<span class="pmt">$</span> python -m jaeger_kokoro_tts.tests.test_module_contract</pre>
+      </div>
+
+      <div class="step">
+        <span class="n">4</span>
+        <h3>Speak</h3>
+        <p>Exercise the engine with no application around it. <code class="inline">speak</code> uses the system default output; <code class="inline">save</code> needs no audio device.</p>
+        <pre><span class="pmt">$</span> jaeger-kokoro-tts speak "hello there"
+<span class="pmt">$</span> jaeger-kokoro-tts speak "hello" --voice bm_george
+<span class="pmt">$</span> jaeger-kokoro-tts save "hello there" out.wav
+<span class="pmt">$</span> jaeger-kokoro-tts voices
+<span class="pmt">$</span> jaeger-kokoro-tts bench --no-play</pre>
       </div>
     </div>
   </div>
@@ -450,25 +571,37 @@
 <section id="roadmap">
   <div class="wrap">
     <div class="eyebrow">// roadmap</div>
-    <h2 class="h">From a plugin to its own repo.</h2>
+    <h2 class="h">What shipped, and what is still open.</h2>
 
     <div class="roadmap">
       <div class="milestone done">
-        <h4>0.8 M1 — Shipped</h4>
-        <h3>Graduated to an engine-module</h3>
-        <p>Folded in from <code class="inline">jaeger_os/nodes/tts/</code> (the generic node) and <code class="inline">jaeger_os/plugins/kokoro_tts/</code> (the engine) — no back-compat shims, every importer rewired to one package.</p>
+        <h4>0.14.0 — Shipped</h4>
+        <h3>Recorded laughs in the voice</h3>
+        <p>A <code class="inline">[laugh]</code> tag plays a recorded clip in the <code class="inline">af_heart</code> voice. The bank ships laugh, giggle, chuckle, snicker, gasp, sigh and sniff. MLX on Apple Silicon and <code class="inline">open_voice</code> arrived just before it, in 0.13.0.</p>
+      </div>
+
+      <div class="milestone done">
+        <h4>0.15.0 — Shipped</h4>
+        <h3>Timed vowel poses</h3>
+        <p>Chunk marks gained the vowels <code class="inline">aa ee ih oh ou</code> beside the existing <code class="inline">p</code> and <code class="inline">f</code> closures. Times are chunk-relative seconds and shift with trimming. Voices without phoneme durations return audio with no guessed marks.</p>
+      </div>
+
+      <div class="milestone done">
+        <h4>0.16.0 — Shipped</h4>
+        <h3>The dev implementation on master</h3>
+        <p>Brings <code class="inline">master</code> up to <code class="inline">dev</code>: MLX compute selection, language pipelines, timed speech poses and audio trimming. Validation: 54 tests passed, one skipped, two model or slow checks deselected. A clean wheel includes the manifest and no bytecode.</p>
       </div>
 
       <div class="milestone next">
-        <h4>0.9.0 — Next</h4>
-        <h3>Standing on its own as a repo</h3>
-        <p>Split out of the JROS monorepo with history preserved, renamed to <code class="inline">jaeger_kokoro_tts</code>, packaged, and cross-install-proven against JaegerOS + JaegerAI + JaegerWhisperSTT in one venv — the out-of-tree loading milestone.</p>
+        <h4>Open — Next</h4>
+        <h3>Run it on the robot's speaker</h3>
+        <p>Audio-device qualification, a listening test of voice quality and the silence trimming on a real speaker were not run for 0.16.0. The marks on the PyTorch path and the recorded clips are also unchecked.</p>
       </div>
 
       <div class="milestone">
         <h4>Later</h4>
-        <h3>1.0 — the ecosystem opens</h3>
-        <p>An independently-versioned release once the <code class="inline">tts</code> slot contract survives a real body (JP01) and a real engine swap.</p>
+        <h3>Publish to PyPI</h3>
+        <p><code class="inline">requirements.txt</code> pins the spaCy model by direct URL, which PyPI refuses on upload, and <code class="inline">jaeger-os</code> is not on PyPI. Both change before this module can be published there.</p>
       </div>
     </div>
   </div>
@@ -484,32 +617,35 @@
         <div class="foot-line">JaegerKokoroTTS · Apache-2.0</div>
         <div class="foot-sub">
           A <a href="https://jenkinsrobotics.com" target="_blank" rel="noopener">Jenkins Robotics</a>
-          project — the tts-slot engine module of the Jaeger ecosystem, built on
+          project — part of the Jaeger ecosystem, built on
           <a href="https://github.com/JenkinsRobotics/JaegerOS" target="_blank" rel="noopener">JaegerOS</a>.
         </div>
         <div class="foot-motto">&ldquo;Engineering the future, one robot at a time.&rdquo;</div>
       </div>
     </div>
+
     <div class="foot-cols">
       <div class="foot-col">
         <div class="foot-h">Project</div>
-        <a href="https://github.com/JenkinsRobotics/JaegerKokoroTTS" target="_blank" rel="noopener">GitHub repo</a>
-        <a href="https://github.com/JenkinsRobotics/JaegerKokoroTTS/blob/main/README.md" target="_blank" rel="noopener">README</a>
-        <a href="https://github.com/JenkinsRobotics/JaegerKokoroTTS/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/JenkinsRobotics/jaeger-module-kokoro" target="_blank" rel="noopener">GitHub repo</a>
+        <a href="https://github.com/JenkinsRobotics/jaeger-module-kokoro/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/JenkinsRobotics/jaeger-module-kokoro/blob/master/README.md" target="_blank" rel="noopener">README</a>
+        <a href="https://github.com/JenkinsRobotics/jaeger-module-kokoro/blob/master/dev/docs/reality/STATUS.md" target="_blank" rel="noopener">Status</a>
+        <a href="https://github.com/JenkinsRobotics/jaeger-module-kokoro/issues" target="_blank" rel="noopener">Issues</a>
       </div>
       <div class="foot-col">
         <div class="foot-h">Ecosystem</div>
         <a href="https://github.com/JenkinsRobotics/JaegerOS" target="_blank" rel="noopener">JaegerOS</a>
+        <a href="https://github.com/JenkinsRobotics/jaeger-module-agent" target="_blank" rel="noopener">Jaeger Agent</a>
+        <a href="https://github.com/JenkinsRobotics/jaeger-module-animation" target="_blank" rel="noopener">Animation module</a>
+        <a href="https://github.com/JenkinsRobotics/jaeger-module-whisper" target="_blank" rel="noopener">Whisper STT</a>
         <a href="https://github.com/JenkinsRobotics/JaegerAI" target="_blank" rel="noopener">JaegerAI</a>
-        <a href="https://github.com/JenkinsRobotics/JaegerWhisperSTT" target="_blank" rel="noopener">JaegerWhisperSTT</a>
-        <a href="https://github.com/JenkinsRobotics/JP01_Firmware" target="_blank" rel="noopener">JP01_Firmware</a>
       </div>
       <div class="foot-col">
         <div class="foot-h">Jenkins Robotics</div>
         <a href="https://jenkinsrobotics.com" target="_blank" rel="noopener">jenkinsrobotics.com</a>
         <a href="https://jenkinsrobotics.github.io" target="_blank" rel="noopener">Project index</a>
-        <a href="https://github.com/JenkinsRobotics/JaegerTemplate" target="_blank" rel="noopener">JaegerTemplate</a>
-        <a href="https://discord.gg/sAnE5pRVyT" target="_blank" rel="noopener">Discord</a>
+        <a href="https://discord.com/invite/sAnE5pRVyT" target="_blank" rel="noopener">Discord</a>
       </div>
     </div>
   </div>
