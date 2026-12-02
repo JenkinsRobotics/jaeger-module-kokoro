@@ -1,5 +1,10 @@
 # Release 0.16.0 — December 2, 2026
 
+Release CI follow-up: install the tested JaegerOS revision before resolving this
+module. Fresh GitHub runners failed dependency resolution for the unpublished
+framework before considering the bootstrap extra. Runtime/package contents and
+the published version tag are unchanged.
+
 Reconciles `master` with the newer `dev` implementation, retaining Apple MLX
 compute selection, language pipelines, timed speech poses and audio trimming.
 The distribution version advances from 0.15.0 to 0.16.0; the existing module
